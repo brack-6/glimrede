@@ -1,597 +1,1148 @@
-import { useState, useCallback, useEffect, useRef } from "react";
+import React, { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import SpecimenPlate from "./components/SpecimenPlate.jsx";
+import FolioDialog from "./components/FolioDialog.jsx";
+import SearchDialog from "./components/SearchDialog.jsx";
+import WordNotesDialog from "./components/WordNotesDialog.jsx";
+import StrataView from "./components/StrataView.jsx";
+import DialectMapView from "./components/DialectMapView.jsx";
+import WorthBringingBackView from "./components/WorthBringingBackView.jsx";
+import CommonplaceView from "./components/CommonplaceView.jsx";
+import AlmanacColophonView from "./components/AlmanacColophonView.jsx";
+import { buildSearchIndex, searchLexicon } from "./lib/semanticSearch.js";
+import { loadCommonplace, saveCommonplace } from "./lib/commonplace.js";
 
-const CATEGORIES = [
+const PERIODS = [
   "All",
-  "The Luminous","The Dark","The Weather","The Wandering","The Reckoning",
-  "The Speaking","The Spent","The Sounding","The Knowing",
-  "The Bodied","The Bound","The Creaturely","The Martial","The Domestic",
-  "The Nautical","The Malicious","The Ceremonial",
+  "Early Modern English",
+  "Late Modern English",
+  "Victorian & Edwardian",
+  "Twentieth Century",
+  "Middle English",
+  "Old English",
 ];
 
-const C = {
-  bg:           "#090806",
-  bgPanel:      "#0c0a06",
-  bgCard:       "#0f0d08",
-  bgSelected:   "#1a1408",
-  amber:        "#c88010",
-  amberBright:  "#e89c12",
-  amberGlow:    "#ffb422",
-  amberHot:     "#ffd060",
-  amberDim:     "#7a500a",
-  amberFaint:   "#2a1e08",
-  amberGhost:   "#130f04",
-  border:       "#1e1608",
-  borderBright: "#3d2c0a",
-  textDim:      "#5a3c08",
-  textGhost:    "#2a1e08",
-  accent:       "#c0392b",
-};
+const USAGE_STATUSES = [
+  "All",
+  "still-living",
+  "regional",
+  "literary",
+  "archaic",
+  "rare",
+  "historical",
+  "obsolete",
+];
 
-const FONT_DEFAULTS = { display: "Fraunces", body: "Instrument Serif", mono: "Share Tech Mono" };
-
-// Module-level fallbacks (used by sub-components; overridden inside main component)
-const mono    = "var(--font-mono, 'Share Tech Mono', monospace)";
-const display = "var(--font-display, 'Fraunces', serif)";
-const body    = "var(--font-body, 'Instrument Serif', serif)";
-
-const HOARD_KEY = "glimrede-saved-words";
-
-// ── Small components ──────────────────────────────────────────────────────────
-
-const Scanlines = () => (
-  <div style={{
-    background:`repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.18) 2px,rgba(0,0,0,0.18) 4px)`,
-    position:"fixed", inset:0, pointerEvents:"none", zIndex:200, opacity:0.3,
-  }} />
-);
-
-const Vignette = () => (
-  <div style={{
-    background:`radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,0.32) 100%)`,
-    position:"fixed", inset:0, pointerEvents:"none", zIndex:199,
-  }} />
-);
-
-const Label = ({ children, style, className }) => (
-  <span className={["label-glow", className].filter(Boolean).join(" ")} style={{
-    fontFamily:mono, fontSize:8, letterSpacing:"0.26em",
-    color:C.textDim, ...style,
-  }}>{children}</span>
-);
-
-const Pip = ({ color }) => (
-  <span style={{
-    display:"inline-block", width:5, height:5,
-    borderRadius:"50%", background: color || C.amberDim,
-    flexShrink:0,
-    boxShadow: color ? `0 0 4px ${color}` : "none",
-  }} />
-);
-
-const HRule = ({ style }) => (
-  <div style={{ height:1, background:`linear-gradient(90deg,transparent,${C.borderBright},transparent)`, ...style }} />
-);
-
-const CardSection = ({ label }) => (
-  <div style={{ display:"flex", alignItems:"center", gap:10, padding:"10px 20px", borderTop:`1px solid ${C.border}` }}>
-    <Pip />
-    <span style={{ fontFamily:mono, fontSize:7, letterSpacing:"0.3em", color:C.textDim }}>{label}</span>
-    <div style={{ flex:1, height:1, background:C.border }} />
-  </div>
-);
-
-function HdrBtn({ children, onClick, active }) {
+function BrandSunburst() {
+  const rays = [];
+  for (let i = 0; i < 28; i++) {
+    rays.push(
+      <path
+        key={i}
+        transform={`rotate(${(i * 360) / 28})`}
+        d={`M0 -13V${i % 2 ? -17.5 : -20.5}`}
+      />
+    );
+  }
   return (
-    <button onClick={onClick} className="cat-btn" style={{
-      background: active ? "rgba(180,120,10,0.1)" : "none",
-      border:"none", borderLeft:`1px solid ${C.border}`,
-      color: active ? C.amberGlow : C.textDim,
-      fontFamily:mono, fontSize:8, letterSpacing:"0.2em",
-      padding:"0 16px", height:"100%",
-      textShadow: active ? "0 0 8px rgba(255,175,30,0.7)" : "none",
-    }}>{children}</button>
+    <svg viewBox="-22 -22 44 44" aria-hidden="true">
+      {rays}
+      <circle r="10.5" />
+      <circle r="4.2" fill="currentColor" stroke="none" />
+    </svg>
   );
 }
 
-function GhostBtn({ children, onClick, active, style }) {
-  return (
-    <button onClick={onClick} className="cat-btn" style={{
-      background:"none",
-      border:`1px solid ${active ? C.amberDim : C.border}`,
-      color: active ? C.amberGlow : C.textDim,
-      fontFamily:mono, fontSize:8, letterSpacing:"0.18em",
-      padding:"4px 12px",
-      textShadow: active ? "0 0 6px rgba(255,175,30,0.6)" : "none",
-      ...style,
-    }}>{children}</button>
-  );
-}
+export default function App() {
+  const [corpus, setCorpus] = useState([]);
+  const [illuminatedMap, setIlluminatedMap] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(null);
 
-// ── Main component ────────────────────────────────────────────────────────────
-
-export default function Glimrede() {
-  const [corpus,        setCorpus]      = useState([]);
-  const [loading,       setLoading]     = useState(true);
-  const [search,        setSearch]      = useState("");
-  const [selected,      setSelected]    = useState(null);
-  const [activeCat,     setActiveCat]   = useState("All");
-  const [writerMode,    setWriterMode]  = useState(false);
-  const [flashKey,      setFlashKey]    = useState(0);
-  const [wordKey,       setWordKey]     = useState(0);
-
-  const [crossInput,   setCrossInput]   = useState("");
-  const [crossResult,  setCrossResult]  = useState(null);
-  const [crossLoading, setCrossLoading] = useState(false);
-
-  const [kennA,        setKennA]        = useState("");
-  const [kennB,        setKennB]        = useState("");
-  const [kennResult,   setKennResult]   = useState(null);
-  const [kennLoading,  setKennLoading]  = useState(false);
-
-  const [kennHistory,  setKennHistory]  = useState([]);
-  const [showLog,      setShowLog]      = useState(false);
-  const [showHoard,    setShowHoard]    = useState(false);
-  const [hoards,       setHoards]       = useState(new Set());
-  const [mobilePanel,  setMobilePanel]  = useState("card"); // 'list' | 'card' | 'tools'
-  const [showFonts,    setShowFonts]    = useState(false);
-  const [fonts,        setFonts]        = useState(() => {
+  const [tab, setTab] = useState("lexicon"); // lexicon | bringing-back | dialect | strata | commonplace | almanac
+  const [theme, setTheme] = useState(() => {
     try {
-      const s = localStorage.getItem("glimrede-fonts");
-      return s ? JSON.parse(s) : { display: "Fraunces", body: "Instrument Serif", mono: "Share Tech Mono" };
-    } catch { return { display: "Fraunces", body: "Instrument Serif", mono: "Share Tech Mono" }; }
+      const saved = localStorage.getItem("glimrede-theme");
+      if (saved === "night" || saved === "study") return "night";
+      return "day";
+    } catch {
+      return "day";
+    }
   });
 
-  // Persist font choices
-  useEffect(() => {
-    try { localStorage.setItem("glimrede-fonts", JSON.stringify(fonts)); } catch {}
-    const root = document.documentElement;
-    root.style.setProperty("--font-display", `'${fonts.display}', 'Times New Roman', serif`);
-    root.style.setProperty("--font-body",    `'${fonts.body}', 'Georgia', serif`);
-    root.style.setProperty("--font-mono",    `'${fonts.mono}', 'Courier New', monospace`);
-    const id = "glimrede-dynamic-fonts";
-    let link = document.getElementById(id);
-    if (!link) { link = document.createElement("link"); link.id = id; link.rel = "stylesheet"; document.head.appendChild(link); }
-    const names = [fonts.display, fonts.body, fonts.mono].filter((v,i,a) => a.indexOf(v)===i);
-    link.href = `https://fonts.googleapis.com/css2?${names.map(n => `family=${n.replace(/ /g,"+")}&display=swap`).join("&")}`;
-  }, [fonts]);
+  const [query, setQuery] = useState("");
+  const [period, setPeriod] = useState("All");
+  const [region, setRegion] = useState("All");
+  const [field, setField] = useState("All");
+  const [usageStatus, setUsageStatus] = useState("All");
+  const [preferLiving, setPreferLiving] = useState(true);
+  const [onlyQuoted, setOnlyQuoted] = useState(false);
 
-  const listRef = useRef(null);
+  const [selected, setSelected] = useState(null);
+  const [wanderTrail, setWanderTrail] = useState([]);
+  const [commonplace, setCommonplace] = useState(() => loadCommonplace());
+  const [toast, setToast] = useState(null);
+
+  // Progressive disclosure modals & optional pinned index
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchFocusFilter, setSearchFocusFilter] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
+  const [filmsOpen, setFilmsOpen] = useState(false);
+  const [activeFilm, setActiveFilm] = useState(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [pinnedIndex, setPinnedIndex] = useState(false);
+
+  const browseDetailsRef = useRef(null);
+  const videoRef = useRef(null);
+
+  const showToast = useCallback((msg) => {
+    setToast(msg);
+    window.clearTimeout(window.__glimredeToastTimer);
+    window.__glimredeToastTimer = window.setTimeout(() => setToast(null), 2400);
+  }, []);
 
   useEffect(() => {
-    fetch("/words.json")
-      .then(r => r.json())
-      .then(data => {
+    const isNight = theme === "night";
+    document.body.classList.toggle("night", isNight);
+    document.documentElement.setAttribute("data-theme", isNight ? "night" : "day");
+    try {
+      localStorage.setItem("glimrede-theme", theme);
+    } catch {}
+  }, [theme]);
+
+  useEffect(() => {
+    saveCommonplace(commonplace);
+  }, [commonplace]);
+
+  // Load corpus + extensible illuminated folio manifest
+  useEffect(() => {
+    Promise.all([
+      fetch("./lexicon.json").then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      }),
+      fetch("./illuminated/manifest.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+    ])
+      .then(([data, manifest]) => {
         setCorpus(data);
-        const ERA_WEIGHT = { "Old English":3, "Middle English":3, "Early Modern English":2 };
-        const weighted = data.flatMap(w => Array(ERA_WEIGHT[w.era]||1).fill(w));
-        setSelected(weighted[Math.floor(Math.random()*weighted.length)] || data[0]);
+        if (manifest?.specimens) {
+          setIlluminatedMap(manifest.specimens);
+        }
+        const hash = window.location.hash || "";
+        const m = hash.match(/^#word\/(.+)$/);
+        if (m) {
+          const slug = decodeURIComponent(m[1]).toLowerCase();
+          const found = data.find(
+            (w) => w.slug === slug || w.word.toLowerCase() === slug
+          );
+          if (found) {
+            setSelected(found);
+            setWanderTrail([{ slug: found.slug, word: found.word }]);
+            setLoading(false);
+            return;
+          }
+        }
+        const iconic =
+          data.find((w) => w.word.toLowerCase() === "psithurism") ||
+          data.find((w) => w.word.toLowerCase() === "apricity") ||
+          data.find((w) => w.recoverability === "high") ||
+          data[0];
+        setSelected(iconic || null);
+        if (iconic) setWanderTrail([{ slug: iconic.slug, word: iconic.word }]);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch((err) => {
+        setLoadError(err.message);
+        setLoading(false);
+      });
   }, []);
 
   useEffect(() => {
-    try { const s=localStorage.getItem(HOARD_KEY); if(s) setHoards(new Set(JSON.parse(s))); } catch {}
-  }, []);
+    const onHashChange = () => {
+      const m = (window.location.hash || "").match(/^#word\/(.+)$/);
+      if (m && corpus.length) {
+        const slug = decodeURIComponent(m[1]).toLowerCase();
+        const found = corpus.find(
+          (w) => w.slug === slug || w.word.toLowerCase() === slug
+        );
+        if (found) {
+          setSelected(found);
+          setTab("lexicon");
+          setWanderTrail((prev) =>
+            prev.length > 0 && prev[prev.length - 1].slug === found.slug
+              ? prev
+              : [...prev.slice(-11), { slug: found.slug, word: found.word }]
+          );
+        }
+      }
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, [corpus]);
+
+  // Global keyboard shortcuts: '/' opens search, 'Escape' closes modals
   useEffect(() => {
-    try { localStorage.setItem(HOARD_KEY, JSON.stringify([...hoards])); } catch {}
-  }, [hoards]);
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName;
+      const inInput = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+      if (e.key === "/" && !inInput && !searchOpen && !notesOpen && !filmsOpen && !activeFilm && !aboutOpen) {
+        e.preventDefault();
+        setSearchFocusFilter(false);
+        setSearchOpen(true);
+      } else if (e.key === "Escape") {
+        if (activeFilm) setActiveFilm(null);
+        else if (notesOpen) setNotesOpen(false);
+        else if (searchOpen) setSearchOpen(false);
+        else if (filmsOpen) setFilmsOpen(false);
+        else if (aboutOpen) setAboutOpen(false);
+        if (browseDetailsRef.current) browseDetailsRef.current.open = false;
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [searchOpen, notesOpen, filmsOpen, activeFilm, aboutOpen]);
 
-  const toggleHoard = useCallback((word) => {
-    setHoards(prev => { const n=new Set(prev); n.has(word)?n.delete(word):n.add(word); return n; });
+  const closeBrowseMenu = useCallback(() => {
+    if (browseDetailsRef.current) browseDetailsRef.current.open = false;
   }, []);
 
-  const selectWord = useCallback((w) => {
-    setSelected(w); setWordKey(k=>k+1);
+  const selectWord = useCallback((entry) => {
+    setSelected(entry);
+    setTab("lexicon");
+    setNotesOpen(false);
+    if (entry?.slug) {
+      window.history.replaceState(null, "", `#word/${encodeURIComponent(entry.slug)}`);
+      setWanderTrail((prev) => {
+        if (prev.length > 0 && prev[prev.length - 1].slug === entry.slug) return prev;
+        return [...prev.slice(-11), { slug: entry.slug, word: entry.word }];
+      });
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
 
-  const encounter = useCallback(() => {
-    if (!corpus.length) return;
-    const ERA_WEIGHT = { "Old English":3, "Middle English":3, "Early Modern English":2 };
-    const pool = corpus.filter(w => w !== selected);
-    const weighted = pool.flatMap(w => Array(ERA_WEIGHT[w.era]||1).fill(w));
-    const pick = weighted[Math.floor(Math.random()*weighted.length)];
-    selectWord(pick);
-    setActiveCat("All"); setSearch("");
-    setFlashKey(k=>k+1);
-  }, [corpus, selected, selectWord]);
+  const corpusByWord = useMemo(() => {
+    const m = new Map();
+    for (const w of corpus) m.set(w.word.toLowerCase(), w);
+    return m;
+  }, [corpus]);
 
-  const filtered = corpus.filter(w => {
-    const q = search.toLowerCase();
-    const matchS = !q || w.word.toLowerCase().includes(q) || w.definition.toLowerCase().includes(q) || w.category?.toLowerCase().includes(q);
-    const matchC = activeCat==="All" || w.category===activeCat;
-    return matchS && matchC;
-  });
+  const corpusBySlug = useMemo(() => {
+    const m = new Map();
+    for (const w of corpus) m.set(w.slug, w);
+    return m;
+  }, [corpus]);
 
-  const transmute = useCallback(async () => {
-    if (!crossInput.trim() || crossLoading) return;
-    setCrossLoading(true); setCrossResult(null);
-    try {
-      const res = await fetch("/api/transmute", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({ word: crossInput.trim() }),
-      });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      setCrossResult(data);
-    } catch { setCrossResult({ error:true }); }
-    setCrossLoading(false);
-  }, [crossInput, crossLoading]);
+  const regions = useMemo(() => {
+    const s = new Set(corpus.map((w) => w.region).filter(Boolean));
+    const ordered = [
+      "All",
+      "East Anglia & Essex",
+      "Scots",
+      "Northern England",
+      "London & South-East",
+      "West Country & Cornwall",
+      "Yorkshire",
+      "Lancashire & North-West",
+      "Midlands",
+      "Wales & Marches",
+      "Ireland (Hiberno-English)",
+      "Maritime / Coastal",
+      "Provincial England (Unspecified)",
+      "General English",
+    ];
+    return ordered.filter((r) => r === "All" || s.has(r));
+  }, [corpus]);
 
-  const forge = useCallback(async () => {
-    if (!kennA.trim() || !kennB.trim() || kennLoading) return;
-    setKennLoading(true); setKennResult(null);
-    try {
-      const res = await fetch("/api/forge", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({ a: kennA.trim(), b: kennB.trim() }),
-      });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      setKennResult(data);
-      setKennHistory(prev => [
-        { a:kennA.trim(), b:kennB.trim(), kennings:data.kennings, ts:Date.now() },
-        ...prev
-      ].slice(0,20));
-    } catch { setKennResult({ error:true }); }
-    setKennLoading(false);
-  }, [kennA, kennB, kennLoading]);
+  const semanticFields = useMemo(() => {
+    const s = new Set(corpus.map((w) => w.semanticField).filter(Boolean));
+    return ["All", ...[...s].sort()];
+  }, [corpus]);
 
-  if (loading) return (
-    <div style={{ background:C.bg, height:"100vh", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:12 }}>
-      <Scanlines />
-      <div className="word-glow" style={{ fontFamily:display, fontSize:32, color:C.amberGlow, letterSpacing:"0.08em" }}>Glimrede</div>
-      <Label style={{ letterSpacing:"0.35em", color:C.textDim }}>LOADING CORPUS...</Label>
-    </div>
+  const searchIndex = useMemo(() => buildSearchIndex(corpus), [corpus]);
+
+  const results = useMemo(
+    () =>
+      searchLexicon(corpus, searchIndex, query, {
+        period,
+        region,
+        field,
+        usageStatus,
+        preferLiving,
+        onlyQuoted,
+      }),
+    [corpus, searchIndex, query, period, region, field, usageStatus, preferLiving, onlyQuoted]
   );
 
+  const stats = useMemo(() => {
+    let attested = 0;
+    let dialectal = 0;
+    let curated = 0;
+    let regional = 0;
+    let witnesses = 0;
+    for (const w of corpus) {
+      if (w.attestationStatus === "Attested") attested += 1;
+      else if (w.attestationStatus === "Dialectal / Regional") dialectal += 1;
+      else curated += 1;
+      if (w.region && w.region !== "General English") regional += 1;
+      if (w.secondaryWitnesses?.length) witnesses += w.secondaryWitnesses.length;
+    }
+    return { total: corpus.length, attested, dialectal, curated, regional, witnesses };
+  }, [corpus]);
+
+  const illuminatedList = useMemo(
+    () => Object.values(illuminatedMap || {}),
+    [illuminatedMap]
+  );
+
+  // Balanced stratified Random Folio across periods and regions
+  const encounterRandom = useCallback(() => {
+    if (!corpus.length) return;
+    const basePool = preferLiving
+      ? corpus.filter((w) => w.slug !== selected?.slug && w.recoverability === "high")
+      : corpus.filter((w) => w.slug !== selected?.slug);
+    const pool = basePool.length > 20 ? basePool : corpus;
+    const buckets = new Map();
+    for (const w of pool) {
+      const k = w.region !== "General English" ? `R:${w.region}` : `P:${w.period}`;
+      if (!buckets.has(k)) buckets.set(k, []);
+      buckets.get(k).push(w);
+    }
+    const keys = [...buckets.keys()];
+    const chosenBucket = buckets.get(keys[Math.floor(Math.random() * keys.length)]);
+    const pick = chosenBucket[Math.floor(Math.random() * chosenBucket.length)];
+    if (pick) selectWord(pick);
+  }, [corpus, selected, preferLiving, selectWord]);
+
+  const toggleSave = useCallback(
+    (word) => {
+      const key = word.toLowerCase();
+      setCommonplace((prev) => {
+        const nextEntries = { ...prev.entries };
+        if (nextEntries[key]) {
+          delete nextEntries[key];
+          showToast(`Removed “${word}” from Commonplace Book`);
+        } else {
+          nextEntries[key] = {
+            word,
+            heading: "Unfiled",
+            note: "",
+            savedAt: new Date().toISOString(),
+          };
+          showToast(`Saved “${word}” to Commonplace Book`);
+        }
+        return { ...prev, entries: nextEntries };
+      });
+    },
+    [showToast]
+  );
+
+  const updateCommonplaceEntry = useCallback((word, patch) => {
+    const key = word.toLowerCase();
+    setCommonplace((prev) => {
+      const existing = prev.entries[key] || {
+        word,
+        heading: "Unfiled",
+        note: "",
+        savedAt: new Date().toISOString(),
+      };
+      return {
+        ...prev,
+        entries: { ...prev.entries, [key]: { ...existing, ...patch } },
+      };
+    });
+  }, []);
+
+  const removeCommonplaceEntry = useCallback((word) => {
+    const key = word.toLowerCase();
+    setCommonplace((prev) => {
+      const next = { ...prev.entries };
+      delete next[key];
+      return { ...prev, entries: next };
+    });
+  }, []);
+
+  const addCommonplaceHeading = useCallback((heading) => {
+    setCommonplace((prev) => {
+      if (prev.headings.includes(heading)) return prev;
+      return { ...prev, headings: [...prev.headings, heading] };
+    });
+  }, []);
+
+  const savedKey = selected ? selected.word.toLowerCase() : null;
+  const savedItem = savedKey ? commonplace.entries[savedKey] : null;
+  const commonplaceCount = Object.keys(commonplace.entries).length;
+
+  const currentIlluminated = selected
+    ? illuminatedMap[selected.word.toLowerCase()] || illuminatedMap[selected.slug] || null
+    : null;
+
+  const neighbours = useMemo(() => {
+    if (!selected?.related?.length) return [];
+    return selected.related
+      .map((rel) => {
+        const entry =
+          corpusBySlug.get(rel.slug) || corpusByWord.get(rel.word?.toLowerCase());
+        return entry ? { entry, reason: rel.reason } : null;
+      })
+      .filter(Boolean)
+      .slice(0, 3);
+  }, [selected, corpusBySlug, corpusByWord]);
+
+  const activeFilterCount =
+    (period !== "All" ? 1 : 0) +
+    (region !== "All" ? 1 : 0) +
+    (field !== "All" ? 1 : 0) +
+    (usageStatus !== "All" ? 1 : 0) +
+    (onlyQuoted ? 1 : 0);
+
+  const openFilmPlayer = useCallback((spec) => {
+    setFilmsOpen(false);
+    setActiveFilm(spec);
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="folio-wrap" style={{ paddingBlock: "22vh", textAlign: "center" }}>
+        <div style={{ fontFamily: "var(--font-display)", fontSize: 40, letterSpacing: "-1px" }}>
+          Glimrede
+        </div>
+        <div className="cap" style={{ marginTop: 10 }}>
+          Opening archival folio…
+        </div>
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="folio-wrap" style={{ paddingBlock: "20vh", textAlign: "center" }}>
+        <div style={{ fontFamily: "var(--font-display)", fontSize: 34 }}>Glimrede</div>
+        <p style={{ color: "var(--rust)", fontSize: 20 }}>
+          Could not open the archival lexicon: {loadError}
+        </p>
+      </div>
+    );
+  }
+
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
   return (
-    <div style={{ background:C.bg, color:C.amber, fontFamily:mono, height:"100vh", display:"flex", flexDirection:"column", overflow:"hidden", position:"relative" }}>
-      <Scanlines />
-      <Vignette />
-
-      {/* ── HEADER ── */}
-      <div style={{ borderBottom:`1px solid ${C.border}`, display:"flex", justifyContent:"space-between", alignItems:"stretch", height:40, background:`linear-gradient(180deg,#0f0c06,${C.bg})`, flexShrink:0 }}>
-        <div style={{ display:"flex", alignItems:"center", gap:16, padding:"0 20px" }}>
-          <div style={{ display:"flex", alignItems:"baseline", gap:10, borderRight:`1px solid ${C.border}`, paddingRight:18 }}>
-            <span className="word-glow" style={{ fontFamily:mono, fontSize:13, letterSpacing:"0.35em", color:C.amberGlow }}>GLIMREDE</span>
+    <div className={pinnedIndex && tab === "lexicon" ? "folio-wrap with-pinned" : "folio-wrap"}>
+      {/* Optional Pinned Index Sidebar (only when reader opts in via Search Dialog) */}
+      {pinnedIndex && tab === "lexicon" && (
+        <aside className="pinned-index" aria-label="Pinned lexicon index">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span className="cap">Index · {results.length.toLocaleString()}</span>
+            <button
+              type="button"
+              className="notes-pill-btn"
+              onClick={() => setPinnedIndex(false)}
+            >
+              Unpin
+            </button>
           </div>
-          <Label className="hoverable-dim" style={{ letterSpacing:"0.18em" }}>A THESAURUS OF LOST LANGUAGE</Label>
-        </div>
-        <div style={{ display:"flex", alignItems:"stretch" }}>
-          <HdrBtn onClick={encounter}>ENCOUNTER</HdrBtn>
-          <HdrBtn onClick={() => setWriterMode(m=>!m)} active={writerMode}>{writerMode?"WRITER ◉":"WRITER ○"}</HdrBtn>
-          <div style={{ display:"flex", alignItems:"center", padding:"0 16px", borderLeft:`1px solid ${C.border}` }}>
-            <Label className="hoverable-dim"><span style={{ color:C.amberDim }}>{corpus.length}</span> ENTRIES</Label>
+          <input
+            type="search"
+            className="dialog-search-input"
+            style={{ fontSize: 19, padding: "8px 0", margin: "8px 0 4px" }}
+            placeholder="Filter words…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Filter pinned lexicon index"
+          />
+          <div className="pinned-list">
+            {results.slice(0, 120).map((item) => (
+              <button
+                key={item.slug}
+                type="button"
+                className={`pinned-item ${selected?.slug === item.slug ? "active" : ""}`}
+                onClick={() => selectWord(item)}
+              >
+                <span>{item.word}</span>
+                <span style={{ font: "italic 14px var(--font-display)", color: "var(--muted)" }}>
+                  {item.partOfSpeech}
+                </span>
+              </button>
+            ))}
           </div>
-        </div>
-      </div>
+        </aside>
+      )}
 
-      {/* ── CATEGORY STRIP ── */}
-      <div style={{ borderBottom:`1px solid ${C.border}`, display:"flex", flexWrap:"wrap", background:C.bgPanel, flexShrink:0 }}>
-        {CATEGORIES.map(cat => {
-          const active = activeCat===cat;
-          return (
-            <button key={cat} onClick={() => setActiveCat(cat)} className="cat-btn" style={{
-              background:"none", border:"none",
-              borderBottom: active ? `2px solid ${C.amberGlow}` : "2px solid transparent",
-              borderRight:`1px solid ${C.border}`,
-              fontFamily:mono, fontSize:7.5, letterSpacing:"0.15em",
-              color: active ? C.amberGlow : C.textDim,
-              padding:"8px 12px", whiteSpace:"nowrap",
-              textShadow: active ? "0 0 8px rgba(255,175,30,0.8)" : "none",
-              flexShrink:0,
-            }}>{cat.toUpperCase()}</button>
-          );
-        })}
-      </div>
+      <div style={{ minWidth: 0 }}>
+        {/* ── Astra 100px Double-Rule Masthead ──────────────────────────────── */}
+        <header className="folio-header">
+          <button
+            type="button"
+            className="folio-brand"
+            onClick={() => {
+              setTab("lexicon");
+              closeBrowseMenu();
+            }}
+            aria-label="Glimrede home"
+          >
+            <BrandSunburst />
+            <span>Glimrede</span>
+          </button>
 
-      {/* ── THREE COLUMN BODY ── */}
-      {/* Mobile nav */}
-      <div className="mobile-nav">
-        {[["list","WORDS"],["card","ENTRY"],["tools","TOOLS"]].map(([id,label]) => (
-          <button key={id} className={mobilePanel===id?"active":""} onClick={()=>setMobilePanel(id)}>{label}</button>
-        ))}
-      </div>
+          <nav className="folio-nav" aria-label="Primary">
+            <button
+              type="button"
+              className={tab === "lexicon" ? "active" : ""}
+              onClick={() => {
+                closeBrowseMenu();
+                if (tab !== "lexicon") {
+                  setTab("lexicon");
+                } else {
+                  setSearchFocusFilter(false);
+                  setSearchOpen(true);
+                }
+              }}
+            >
+              Lexicon
+            </button>
 
-      <div className="three-col" style={{ display:"grid", gridTemplateColumns:"190px 1fr 280px", flex:1, overflow:"hidden", minHeight:0 }}>
-
-        {/* ── LEFT: Word list ── */}
-        <div className={mobilePanel==="list" ? "" : "desktop-col"} style={{ borderRight:`1px solid ${C.border}`, display:"flex", flexDirection:"column", overflow:"hidden" }}>
-          <div style={{ padding:"8px 12px", borderBottom:`1px solid ${C.border}`, display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
-            <Label style={{ color:C.amberDim, fontSize:7 }}>SEEK</Label>
-            <input value={search} onChange={e=>setSearch(e.target.value)}
-              style={{ flex:1, background:"none", border:"none", borderBottom:`1px solid ${C.borderBright}`, color:C.amberGlow, fontFamily:mono, fontSize:9, letterSpacing:"0.1em", padding:"2px 0" }} />
-          </div>
-          <div ref={listRef} style={{ overflowY:"auto", flex:1, minHeight:0 }}>
-            {filtered.length===0 && <div style={{ padding:"14px 12px", fontSize:8, color:C.textDim }}>NO MATCH</div>}
-            {filtered.map(w => {
-              const isSel = selected?.word===w.word;
-              return (
-                <div key={w.word} className="list-item" onClick={() => selectWord(w)} style={{
-                  padding:"7px 12px", cursor:"pointer",
-                  background: isSel ? C.bgSelected : "transparent",
-                  borderBottom:`1px solid ${C.border}`,
-                  borderLeft: isSel ? `2px solid ${C.amberGlow}` : "2px solid transparent",
-                  display:"flex", justifyContent:"space-between", alignItems:"center",
-                }}>
-                  <div>
-                    <div className={isSel ? "word-glow" : "list-word"} style={{
-                      fontSize:13, fontFamily:display,
-                      color: isSel ? C.amberHot : C.amberGlow,
-                      textShadow: isSel ? "0 0 8px rgba(255,175,30,0.7)" : "none",
-                      transition:"color 0.15s, text-shadow 0.15s",
-                    }}>{w.word}</div>
-                    <div style={{ fontSize:7, color:C.amberDim, letterSpacing:"0.12em", marginTop:1 }}>
-                      {w.category?.replace("The ","").toUpperCase()}
-                    </div>
-                  </div>
-                  <button onClick={e=>{e.stopPropagation();toggleHoard(w.word);}} style={{
-                    background:"none", border:"none", padding:"2px 4px",
-                    fontSize:11, color: hoards.has(w.word) ? C.amberGlow : C.amberGhost,
-                    textShadow: hoards.has(w.word) ? "0 0 6px rgba(255,175,30,0.8)" : "none",
-                    flexShrink:0,
-                  }}>{hoards.has(w.word)?"★":"☆"}</button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* ── CENTRE: Word card ── */}
-        <div key={flashKey} className={[flashKey>0?"encounter-flash":"", mobilePanel==="card" ? "" : "desktop-col"].filter(Boolean).join(" ")} style={{ overflowY:"auto", minHeight:0, padding:"20px 24px" }}>
-          {selected && !writerMode && (
-            <div key={wordKey} className="word-reveal" style={{ border:`1px solid ${C.borderBright}`, background:C.bgCard, width:"100%" }}>
-              {/* Word + hoard */}
-              <div style={{ padding:"18px 20px 14px", borderBottom:`1px solid ${C.border}`, display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
-                <div className="word-glow word-hover" style={{ fontFamily:display, fontSize:42, fontWeight:400, color:C.amberHot, lineHeight:1, cursor:"default", transition:"text-shadow 0.2s" }}>
-                  {selected.word}
-                </div>
-                <button onClick={()=>toggleHoard(selected.word)} style={{ background:"none", border:"none", fontSize:18, color:hoards.has(selected.word)?C.amberGlow:C.amberFaint, textShadow:hoards.has(selected.word)?"0 0 8px rgba(255,175,30,0.9)":"none", padding:"2px 4px", marginTop:2 }}>
-                  {hoards.has(selected.word)?"★":"☆"}
+            <details className="browse-menu" ref={browseDetailsRef}>
+              <summary
+                className={
+                  tab === "bringing-back" || tab === "dialect" || tab === "strata" || tab === "almanac"
+                    ? "active"
+                    : ""
+                }
+              >
+                <span>Browse</span>
+                <svg className="icon-svg" viewBox="0 0 24 24" style={{ width: 14, height: 14 }}>
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <div className="browse-popover">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab("bringing-back");
+                    closeBrowseMenu();
+                  }}
+                >
+                  <span>Worth Bringing Back</span>
+                  <small>Curated</small>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab("dialect");
+                    closeBrowseMenu();
+                  }}
+                >
+                  <span>Dialect Atlas</span>
+                  <small>{stats.regional.toLocaleString()}</small>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab("strata");
+                    closeBrowseMenu();
+                  }}
+                >
+                  <span>Historical Strata</span>
+                  <small>{stats.total.toLocaleString()}</small>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab("almanac");
+                    closeBrowseMenu();
+                  }}
+                >
+                  <span>Almanac &amp; Provenance</span>
+                  <small>Edition</small>
                 </button>
               </div>
-              {/* Meta */}
-              <div style={{ padding:"8px 20px", borderBottom:`1px solid ${C.border}`, display:"flex", gap:14, alignItems:"center", flexWrap:"wrap" }}>
-                <Pip color={C.amberDim} />
-                <Label className="hoverable-dim" style={{ color:C.amberDim }}>/{selected.pronunciation}/</Label>
-                <span style={{ color:C.border }}>·</span>
-                <Label className="hoverable-dim">{selected.era?.toUpperCase()}</Label>
-                <span style={{ color:C.border }}>·</span>
-                <Label className="hoverable-dim">{selected.category?.toUpperCase()}</Label>
-              </div>
-              {/* Definition */}
-              <div style={{ padding:"16px 20px" }}>
-                <div className="hoverable" style={{ fontFamily:body, fontSize:22, color:C.amberBright, lineHeight:1.78 }}>
-                  {selected.definition}
-                </div>
-              </div>
-              {/* What was lost */}
-              {selected.lost && (
-                <>
-                  <CardSection label="WHAT WAS LOST" />
-                  <div style={{ padding:"0 20px 14px" }}>
-                    <div className="hoverable-dim" style={{ fontFamily:mono, fontSize:18, color:C.amberDim, lineHeight:1.88, letterSpacing:"0.03em" }}>
-                      {selected.lost}
-                    </div>
-                  </div>
-                </>
+            </details>
+
+            <button
+              type="button"
+              onClick={() => {
+                closeBrowseMenu();
+                setFilmsOpen(true);
+              }}
+            >
+              Illuminated folios
+            </button>
+
+            <button
+              type="button"
+              className={tab === "commonplace" ? "active" : ""}
+              onClick={() => {
+                closeBrowseMenu();
+                setTab("commonplace");
+              }}
+            >
+              <span>Commonplace</span>
+              {commonplaceCount > 0 && <em>{commonplaceCount}</em>}
+            </button>
+
+            <button
+              type="button"
+              className="theme-btn"
+              onClick={() => setTheme((t) => (t === "night" ? "day" : "night"))}
+              aria-label={theme === "night" ? "Switch to daylight paper" : "Switch to night reading"}
+              title={theme === "night" ? "Daylight paper" : "Night reading"}
+            >
+              {theme === "night" ? (
+                <svg className="icon-svg" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                </svg>
+              ) : (
+                <svg className="icon-svg" viewBox="0 0 24 24">
+                  <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                </svg>
               )}
-              {/* In use */}
-              {selected.usage && (
-                <>
-                  <CardSection label="IN USE" />
-                  <div style={{ padding:"0 20px 16px" }}>
-                    <div className="hoverable-dim" style={{ fontFamily:body, fontSize:20, color:C.amberDim, lineHeight:1.82, fontStyle:"italic" }}>
-                      "{selected.usage}"
-                    </div>
-                  </div>
-                </>
-              )}
+            </button>
+          </nav>
+        </header>
+
+        {/* ── Search Strip (.folio-bar) ─────────────────────────────────────── */}
+        {tab === "lexicon" && (
+          <div className="folio-bar">
+            <button
+              type="button"
+              className="bar-search-btn"
+              onClick={() => {
+                setSearchFocusFilter(false);
+                setSearchOpen(true);
+              }}
+            >
+              <svg className="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <span>
+                {query
+                  ? `Showing “${query}” (${results.length.toLocaleString()})`
+                  : "Find a word or describe a feeling…"}
+              </span>
+              <kbd className="bar-kbd">/</kbd>
+            </button>
+
+            <div className="bar-tools">
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchFocusFilter(true);
+                  setSearchOpen(true);
+                }}
+              >
+                <svg className="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 6h16M7 12h10M10 18h4" />
+                </svg>
+                <span>
+                  Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
+                </span>
+              </button>
+
+              <button type="button" onClick={encounterRandom}>
+                <svg className="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+                </svg>
+                <span>Surprise me</span>
+              </button>
             </div>
-          )}
-
-          {/* Writer mode */}
-          {selected && writerMode && (
-            <div style={{ maxWidth:520 }}>
-              <div className="word-glow" style={{ fontFamily:display, fontSize:48, color:C.amberHot, lineHeight:1, marginBottom:10 }}>{selected.word}</div>
-              <div style={{ display:"flex", gap:12, alignItems:"center", marginBottom:24 }}>
-                <Label style={{ color:C.amberDim }}>/{selected.pronunciation}/</Label>
-                <span style={{ color:C.border }}>·</span>
-                <Label>{selected.era?.toUpperCase()}</Label>
-              </div>
-              <HRule style={{ marginBottom:20 }} />
-              <div style={{ fontFamily:body, fontSize:17, color:C.amberBright, lineHeight:1.85, marginBottom:28 }}>{selected.definition}</div>
-              {selected.lost && (
-                <div style={{ fontFamily:mono, fontSize:14, color:C.amberDim, lineHeight:1.9, marginBottom:28, paddingLeft:14, borderLeft:`2px solid ${C.amberFaint}`, letterSpacing:"0.03em" }}>
-                  {selected.lost}
-                </div>
-              )}
-              <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
-                <GhostBtn onClick={()=>navigator.clipboard?.writeText(`${selected.word} — ${selected.definition}`)}>COPY WORD + DEF</GhostBtn>
-                <GhostBtn onClick={()=>navigator.clipboard?.writeText(selected.definition)}>COPY DEF ONLY</GhostBtn>
-                <GhostBtn onClick={()=>toggleHoard(selected.word)} active={hoards.has(selected.word)}>{hoards.has(selected.word)?"★ HOARDED":"☆ HOARD"}</GhostBtn>
-                <GhostBtn onClick={encounter} style={{ marginLeft:"auto" }}>NEXT ›</GhostBtn>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* ── RIGHT: Instrument panel ── */}
-        <div className={mobilePanel==="tools" ? "" : "desktop-col"} style={{ borderLeft:`1px solid ${C.border}`, display:"flex", flexDirection:"column", overflow:"hidden", background:C.bgPanel }}>
-
-          {/* Panel header */}
-          <div style={{ padding:"8px 14px", borderBottom:`1px solid ${C.border}`, display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
-            <Pip color={C.amberGlow} />
-            <Label style={{ color:C.amberBright, letterSpacing:"0.22em" }}>INSTRUMENT PANEL</Label>
           </div>
+        )}
 
-          <div style={{ overflowY:"auto", flex:1, minHeight:0 }}>
+        {/* ── Primary Lexicon Reading Spread ────────────────────────────────── */}
+        {tab === "lexicon" && selected && (
+          <>
+            <SpecimenPlate
+              entry={selected}
+              illuminatedSpec={currentIlluminated}
+              isSaved={Boolean(savedItem)}
+              onToggleSave={() => toggleSave(selected.word)}
+              onOpenNotes={() => setNotesOpen(true)}
+              onPlayFilm={() => currentIlluminated && openFilmPlayer(currentIlluminated)}
+              onExploreFilms={() => setFilmsOpen(true)}
+              onFilterField={(sf) => {
+                setField(sf);
+                setPeriod("All");
+                setRegion("All");
+                setQuery("");
+                setSearchFocusFilter(false);
+                setSearchOpen(true);
+              }}
+              onFilterPeriod={(p) => {
+                setPeriod(p);
+                setField("All");
+                setRegion("All");
+                setQuery("");
+                setSearchFocusFilter(false);
+                setSearchOpen(true);
+              }}
+              onFilterRegion={(r) => {
+                setRegion(r);
+                setPeriod("All");
+                setField("All");
+                setQuery("");
+                setSearchFocusFilter(false);
+                setSearchOpen(true);
+              }}
+            />
 
-            {/* ── Cross-pollinator ── */}
-            <div style={{ padding:"12px 14px", borderBottom:`1px solid ${C.border}` }}>
-              <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:10 }}>
-                <Pip />
-                <Label style={{ color:C.amberBright, letterSpacing:"0.2em" }}>CROSS-POLLINATOR</Label>
-              </div>
-              <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:6 }}>
-                <input placeholder="a modern word" value={crossInput} onChange={e=>setCrossInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&transmute()}
-                  style={{ flex:1, background:"none", border:"none", borderBottom:`1px solid ${C.borderBright}`, color:C.amberGlow, fontFamily:mono, fontSize:9, letterSpacing:"0.08em", padding:"3px 0" }} />
-                <button onClick={transmute} disabled={crossLoading} className="cat-btn" style={{ background:"none", border:`1px solid ${C.borderBright}`, color:crossLoading?C.textDim:C.amberBright, fontFamily:mono, fontSize:7, letterSpacing:"0.2em", padding:"4px 10px", flexShrink:0 }}>
-                  {crossLoading?"…":"GO"}
+            {/* Subtle Wander Trail */}
+            {wanderTrail.length > 1 && (
+              <nav className="wander-strip" aria-label="Wander trail">
+                <span>Wander:</span>
+                {wanderTrail.map((step, idx) => (
+                  <React.Fragment key={`${step.slug}-${idx}`}>
+                    {idx > 0 && <span aria-hidden="true">→</span>}
+                    {idx === wanderTrail.length - 1 ? (
+                      <span className="wander-cur">{step.word}</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const entry = corpusBySlug.get(step.slug);
+                          if (entry) selectWord(entry);
+                        }}
+                      >
+                        {step.word}
+                      </button>
+                    )}
+                  </React.Fragment>
+                ))}
+                <button
+                  type="button"
+                  className="wander-clear"
+                  onClick={() =>
+                    setWanderTrail([{ slug: selected.slug, word: selected.word }])
+                  }
+                >
+                  Clear
+                </button>
+              </nav>
+            )}
+
+            {/* Further Wanderings (Astra 3-Column Strip) */}
+            <section aria-label="Further wanderings">
+              <div className="wanderings-heading">
+                <span className="cap">Further wanderings</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchFocusFilter(false);
+                    setSearchOpen(true);
+                  }}
+                >
+                  Browse all →
                 </button>
               </div>
-              <Label className="hoverable" style={{ fontSize:6.5, color:C.amberDim }}>↑ ENTER A WORD · RECEIVE THREE SHADOWS</Label>
-
-              {crossResult && !crossResult.error && (
-                <div style={{ marginTop:12, display:"flex", flexDirection:"column", gap:10 }}>
-                  {[["oe","ARCHAIC"],["naut","NAUTICAL"],["leg","LEGALISM"]].map(([key,label]) => (
-                    <div key={key} style={{ borderLeft:`2px solid ${C.amberFaint}`, paddingLeft:10 }}>
-                      <Label style={{ fontSize:6.5, marginBottom:4, display:"block", color:C.amberBright }}>{label}</Label>
-                      <div className="word-glow word-hover" style={{ fontFamily:display, fontSize:17, color:C.amberGlow, marginBottom:3, cursor:"default", transition:"text-shadow 0.2s" }}>{crossResult[key]?.word}</div>
-                      <div className="hoverable-dim" style={{ fontFamily:body, fontSize:12, color:C.amberDim, fontStyle:"italic", lineHeight:1.6 }}>{crossResult[key]?.gloss}</div>
-                    </div>
+              {neighbours.length > 0 ? (
+                <div className="wanderings-grid">
+                  {neighbours.map(({ entry, reason }) => (
+                    <button
+                      key={entry.slug}
+                      type="button"
+                      className="wandering-card"
+                      onClick={() => selectWord(entry)}
+                    >
+                      <strong>{entry.word}</strong>
+                      <span className="wandering-arrow" aria-hidden="true">
+                        →
+                      </span>
+                      {reason && <span className="wandering-reason">{reason}</span>}
+                      <span className="wandering-gloss">
+                        {entry.definition.length > 96
+                          ? entry.definition.slice(0, 96).replace(/\s+\S*$/, "") + "…"
+                          : entry.definition}
+                      </span>
+                    </button>
                   ))}
                 </div>
+              ) : (
+                <p style={{ padding: "20px 0", font: "italic 19px var(--font-display)", color: "var(--muted)" }}>
+                  No close lexical neighbours recorded for this specimen. Try{" "}
+                  <button
+                    type="button"
+                    onClick={encounterRandom}
+                    style={{ textDecoration: "underline", color: "var(--rust)" }}
+                  >
+                    wandering to another folio
+                  </button>
+                  .
+                </p>
               )}
-              {crossResult?.error && <div style={{ fontFamily:body, fontStyle:"italic", fontSize:10, color:C.textDim, marginTop:8 }}>— the signal was lost —</div>}
-            </div>
+            </section>
+          </>
+        )}
 
-            {/* ── Kenning forge ── */}
-            <div style={{ padding:"12px 14px", borderBottom:`1px solid ${C.border}` }}>
-              <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:10 }}>
-                <Pip />
-                <Label style={{ color:C.amberBright, letterSpacing:"0.2em" }}>KENNING FORGE</Label>
+        {/* ── Progressive Sub-Views (Preserving Complete Production Features) ── */}
+        {tab !== "lexicon" && (
+          <div className="folio-subpage">
+            {selected && (
+              <button
+                type="button"
+                className="subpage-return"
+                onClick={() => setTab("lexicon")}
+              >
+                ← Return to “{selected.word}”
+              </button>
+            )}
+
+            {tab === "bringing-back" && (
+              <WorthBringingBackView
+                onOpenInLexicon={(word) => {
+                  const found = corpusByWord.get(word.toLowerCase());
+                  if (found) selectWord(found);
+                  else {
+                    setQuery(word);
+                    setTab("lexicon");
+                    setSearchOpen(true);
+                  }
+                }}
+              />
+            )}
+
+            {tab === "dialect" && (
+              <DialectMapView
+                corpus={corpus}
+                onPickWord={selectWord}
+                onOpenRegion={(r) => {
+                  setRegion(r);
+                  setPeriod("All");
+                  setField("All");
+                  setQuery("");
+                  setTab("lexicon");
+                  setSearchFocusFilter(false);
+                  setSearchOpen(true);
+                }}
+              />
+            )}
+
+            {tab === "strata" && (
+              <StrataView
+                corpus={corpus}
+                onPickWord={selectWord}
+                onFilterPeriod={(p) => {
+                  setPeriod(p);
+                  setRegion("All");
+                  setField("All");
+                  setQuery("");
+                  setTab("lexicon");
+                  setSearchFocusFilter(false);
+                  setSearchOpen(true);
+                }}
+                onFilterField={(f) => {
+                  setField(f);
+                  setPeriod("All");
+                  setRegion("All");
+                  setQuery("");
+                  setTab("lexicon");
+                  setSearchFocusFilter(false);
+                  setSearchOpen(true);
+                }}
+              />
+            )}
+
+            {tab === "commonplace" && (
+              <CommonplaceView
+                commonplace={commonplace}
+                corpusByWord={corpusByWord}
+                onPickWord={selectWord}
+                onUpdateEntry={updateCommonplaceEntry}
+                onRemoveEntry={removeCommonplaceEntry}
+                onAddHeading={addCommonplaceHeading}
+                onToast={showToast}
+              />
+            )}
+
+            {tab === "almanac" && <AlmanacColophonView stats={stats} />}
+          </div>
+        )}
+
+        {/* ── Discreet Strange Instruments Press Footer ─────────────────────── */}
+        <footer className="folio-footer">
+          <div>
+            Glimrede · {stats.total.toLocaleString()} verified specimens ·{" "}
+            <a
+              href="https://strangeinstruments.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "inherit", textDecoration: "underline", textUnderlineOffset: 3 }}
+            >
+              Strange Instruments Press
+            </a>
+          </div>
+          <div className="footer-links">
+            <a
+              href="https://strangeinstruments.github.io/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Public Exhibition
+            </a>
+            <a
+              href="https://ko-fi.com/brack6"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Support on Ko-fi
+            </a>
+            <a
+              href="https://github.com/brack-6/glimrede/issues/new?title=Editorial%20correction%20%2F%20suggestion"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Suggest a correction
+            </a>
+            <button type="button" onClick={() => setAboutOpen(true)}>
+              About this edition
+            </button>
+          </div>
+        </footer>
+      </div>
+
+      {/* ── Search & Filter Modal ─────────────────────────────────────────── */}
+      <SearchDialog
+        open={searchOpen}
+        focusFilter={searchFocusFilter}
+        query={query}
+        onQueryChange={setQuery}
+        period={period}
+        onPeriodChange={setPeriod}
+        periods={PERIODS}
+        region={region}
+        onRegionChange={setRegion}
+        regions={regions}
+        field={field}
+        onFieldChange={setField}
+        fields={semanticFields}
+        usageStatus={usageStatus}
+        onUsageStatusChange={setUsageStatus}
+        usageStatuses={USAGE_STATUSES}
+        preferLiving={preferLiving}
+        onPreferLivingChange={setPreferLiving}
+        onlyQuoted={onlyQuoted}
+        onOnlyQuotedChange={setOnlyQuoted}
+        pinnedIndex={pinnedIndex}
+        onTogglePinnedIndex={() => setPinnedIndex((p) => !p)}
+        results={results}
+        onSelectWord={selectWord}
+        onClose={() => setSearchOpen(false)}
+      />
+
+      {/* ── Word Notes / Scholarly Apparatus Modal ────────────────────────── */}
+      {notesOpen && selected && (
+        <WordNotesDialog
+          entry={selected}
+          savedItem={savedItem}
+          headings={commonplace.headings}
+          onClose={() => setNotesOpen(false)}
+          onToggleSave={() => toggleSave(selected.word)}
+          onUpdateMarginalia={(patch) => updateCommonplaceEntry(selected.word, patch)}
+          onToast={showToast}
+        />
+      )}
+
+      {/* ── Illuminated Folios Gallery Modal ──────────────────────────────── */}
+      <FolioDialog
+        open={filmsOpen}
+        ariaLabel="Illuminated folios"
+        onClose={() => setFilmsOpen(false)}
+      >
+        <div className="dialog-head">
+          <h2>Illuminated folios</h2>
+          <button
+            type="button"
+            className="dialog-close"
+            aria-label="Close"
+            onClick={() => setFilmsOpen(false)}
+          >
+            ✕
+          </button>
+        </div>
+        <p style={{ marginTop: 0, font: "italic 20px/1.4 var(--font-display)", color: "var(--muted)" }}>
+          Original animated miniature folios with sound, by Astra. Audio plays only upon your interaction.
+        </p>
+        <div style={{ display: "grid", gap: 16, marginTop: 18 }}>
+          {illuminatedList.map((spec) => (
+            <div
+              key={spec.word}
+              style={{
+                display: "flex",
+                gap: 18,
+                alignItems: "center",
+                paddingTop: 16,
+                borderTop: "1px solid var(--rule)",
+                flexWrap: "wrap",
+              }}
+            >
+              <img
+                src={spec.poster}
+                alt={spec.alt || spec.word}
+                style={{
+                  width: 84,
+                  height: 84,
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                  boxShadow: "0 0 0 1px var(--ink)",
+                }}
+              />
+              <div style={{ flex: 1, minWidth: 200 }}>
+                <div className="cap">{spec.folioLabel}</div>
+                <div style={{ font: "400 32px/1.05 var(--font-display)", marginTop: 2 }}>
+                  {spec.word}
+                </div>
+                <div style={{ font: "italic 17px/1.3 var(--font-display)", color: "var(--muted)" }}>
+                  {spec.caption}
+                </div>
               </div>
-              <div style={{ display:"flex", gap:6, alignItems:"center", marginBottom:4 }}>
-                <input placeholder="concept" value={kennA} onChange={e=>setKennA(e.target.value)} onKeyDown={e=>e.key==="Enter"&&forge()}
-                  style={{ flex:1, background:"none", border:"none", borderBottom:`1px solid ${C.borderBright}`, color:C.amberGlow, fontFamily:mono, fontSize:9, padding:"3px 0" }} />
-                <span style={{ color:C.amberDim, fontFamily:display, fontSize:14 }}>+</span>
-                <input placeholder="concept" value={kennB} onChange={e=>setKennB(e.target.value)} onKeyDown={e=>e.key==="Enter"&&forge()}
-                  style={{ flex:1, background:"none", border:"none", borderBottom:`1px solid ${C.borderBright}`, color:C.amberGlow, fontFamily:mono, fontSize:9, padding:"3px 0" }} />
-                <button onClick={forge} disabled={kennLoading} className="cat-btn" style={{ background:"none", border:`1px solid ${C.borderBright}`, color:kennLoading?C.textDim:C.amberBright, fontFamily:mono, fontSize:7, letterSpacing:"0.2em", padding:"4px 10px", flexShrink:0 }}>
-                  {kennLoading?"…":"FORGE"}
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn-save-book"
+                  style={{ padding: "9px 14px" }}
+                  onClick={() => openFilmPlayer(spec)}
+                >
+                  Play film
+                </button>
+                <button
+                  type="button"
+                  className="notes-pill-btn"
+                  onClick={() => {
+                    const found = corpusByWord.get(spec.word.toLowerCase());
+                    if (found) selectWord(found);
+                    setFilmsOpen(false);
+                  }}
+                >
+                  Open folio
                 </button>
               </div>
-              <Label className="hoverable" style={{ fontSize:6.5, color:C.amberDim }}>↑ TWO CONCEPTS · FOUR KENNINGS</Label>
-
-              {kennResult && !kennResult.error && kennResult.kennings && (
-                <div style={{ marginTop:12, display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
-                  {kennResult.kennings.map((k,i) => (
-                    <div key={i} style={{ borderTop:`1px solid ${C.border}`, paddingTop:8 }}>
-                      <div className="word-glow word-hover" style={{ fontFamily:display, fontSize:15, color:C.amberGlow, marginBottom:3, cursor:"default", transition:"text-shadow 0.2s" }}>{k.compound}</div>
-                      <div style={{ fontFamily:mono, fontSize:7, color:C.amberDim, letterSpacing:"0.1em", marginBottom:4 }}>{k.names?.toUpperCase()}</div>
-                      <div className="hoverable-dim" style={{ fontFamily:body, fontSize:11, color:C.amberDim, fontStyle:"italic", lineHeight:1.6 }}>{k.logic}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {kennResult?.error && <div style={{ fontFamily:body, fontStyle:"italic", fontSize:10, color:C.textDim, marginTop:8 }}>— the forge went cold —</div>}
             </div>
+          ))}
+        </div>
+      </FolioDialog>
 
-            {/* ── Forge log (collapsible) ── */}
-            <div style={{ borderBottom:`1px solid ${C.border}` }}>
-              <button onClick={()=>setShowLog(l=>!l)} className="cat-btn" style={{ width:"100%", background:"none", border:"none", padding:"9px 14px", display:"flex", alignItems:"center", gap:8, cursor:"pointer" }}>
-                <Pip />
-                <Label style={{ color:C.amberBright, letterSpacing:"0.2em" }}>FORGE LOG</Label>
-                {kennHistory.length>0 && <span style={{ fontFamily:mono, fontSize:7, color:C.amberDim, marginLeft:4 }}>[{kennHistory.length}]</span>}
-                <span style={{ marginLeft:"auto", fontFamily:mono, fontSize:8, color:C.textDim }}>{showLog?"▾":"▸"}</span>
+      {/* ── Illuminated Film Player Modal ─────────────────────────────────── */}
+      <FolioDialog
+        open={Boolean(activeFilm)}
+        ariaLabel={activeFilm ? `Illuminated film for ${activeFilm.word}` : "Illuminated film"}
+        className="film-dialog"
+        onClose={() => setActiveFilm(null)}
+      >
+        {activeFilm && (
+          <>
+            <div className="dialog-head">
+              <div>
+                <div className="cap">{activeFilm.folioLabel}</div>
+                <h2>{activeFilm.word}</h2>
+              </div>
+              <button
+                type="button"
+                className="dialog-close"
+                aria-label="Close"
+                onClick={() => setActiveFilm(null)}
+              >
+                ✕
               </button>
-              {showLog && (
-                <div style={{ padding:"0 14px 12px" }}>
-                  {kennHistory.length===0 && <div style={{ fontFamily:body, fontStyle:"italic", fontSize:10, color:C.amberGhost }}>No forgings yet.</div>}
-                  {kennHistory.map((entry,i) => (
-                    <div key={entry.ts} style={{ borderBottom:`1px solid ${C.border}`, paddingBottom:10, marginBottom:10 }}>
-                      <div style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", marginBottom:6 }}>
-                        <span style={{ fontFamily:mono, fontSize:8, color:C.amberBright, letterSpacing:"0.14em" }}>{entry.a} + {entry.b}</span>
-                        <button onClick={()=>setKennHistory(prev=>prev.filter((_,j)=>j!==i))} style={{ background:"none", border:"none", color:C.textDim, fontFamily:mono, fontSize:7, padding:0 }}>✕</button>
-                      </div>
-                      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"4px 12px" }}>
-                        {entry.kennings?.map((k,j) => (
-                          <div key={j} style={{ fontFamily:display, fontSize:12, color:C.amber }}>{k.compound}</div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                  {kennHistory.length>0 && <GhostBtn onClick={()=>setKennHistory([])}>CLEAR ALL</GhostBtn>}
-                </div>
-              )}
             </div>
+            <video
+              ref={videoRef}
+              key={activeFilm.video}
+              src={activeFilm.video}
+              poster={activeFilm.poster}
+              className="film-player-video"
+              controls
+              playsInline
+              autoPlay={!prefersReducedMotion}
+              muted={false}
+            />
+            <p
+              style={{
+                margin: "12px 0 0",
+                font: "italic 18px/1.35 var(--font-display)",
+                color: "var(--muted)",
+              }}
+            >
+              {activeFilm.caption}
+              {prefersReducedMotion &&
+                " (Reduced motion detected — press play when ready.)"}
+            </p>
+          </>
+        )}
+      </FolioDialog>
 
-            {/* ── My hoard (collapsible) ── */}
-            <div>
-              <button onClick={()=>setShowHoard(h=>!h)} className="cat-btn" style={{ width:"100%", background:"none", border:"none", padding:"9px 14px", display:"flex", alignItems:"center", gap:8, cursor:"pointer" }}>
-                <Pip />
-                <Label style={{ color:C.amberBright, letterSpacing:"0.2em" }}>MY HOARD</Label>
-                {hoards.size>0 && <span style={{ fontFamily:mono, fontSize:7, color:C.amberDim, marginLeft:4 }}>[{hoards.size}]</span>}
-                <span style={{ marginLeft:"auto", fontFamily:mono, fontSize:8, color:C.textDim }}>{showHoard?"▾":"▸"}</span>
-              </button>
-              {showHoard && (
-                <div style={{ padding:"0 14px 12px" }}>
-                  {hoards.size===0 && <div style={{ fontFamily:body, fontStyle:"italic", fontSize:10, color:C.amberGhost }}>Mark words with ☆ to collect them here.</div>}
-                  {hoards.size>0 && (
-                    <>
-                      <div style={{ display:"flex", flexDirection:"column", gap:6, marginBottom:10 }}>
-                        {corpus.filter(w=>hoards.has(w.word)).map(w => (
-                          <div key={w.word} onClick={()=>{selectWord(w);setActiveCat("All");}} style={{ cursor:"pointer", display:"flex", justifyContent:"space-between", alignItems:"baseline", padding:"5px 0", borderBottom:`1px solid ${C.border}` }}>
-                            <div>
-                              <span className="list-word" style={{ fontFamily:display, fontSize:14, color:C.amberGlow, marginRight:8 }}>{w.word}</span>
-                              <span style={{ fontFamily:mono, fontSize:7, color:C.textDim, letterSpacing:"0.1em" }}>{w.era?.toUpperCase()}</span>
-                            </div>
-                            <button onClick={e=>{e.stopPropagation();toggleHoard(w.word);}} style={{ background:"none", border:"none", color:C.amberGlow, fontSize:11, padding:"0 2px", textShadow:"0 0 6px rgba(255,175,30,0.8)" }}>★</button>
-                          </div>
-                        ))}
-                      </div>
-                      <div style={{ display:"flex", gap:8 }}>
-                        <GhostBtn onClick={()=>{const t=corpus.filter(w=>hoards.has(w.word)).map(w=>`${w.word}\n${w.definition}\n`).join("\n");navigator.clipboard?.writeText(t);}}>COPY ALL</GhostBtn>
-                        <GhostBtn onClick={()=>setHoards(new Set())}>CLEAR</GhostBtn>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
+      {/* ── About / Colophon Modal ────────────────────────────────────────── */}
+      <FolioDialog
+        open={aboutOpen}
+        ariaLabel="About Glimrede"
+        onClose={() => setAboutOpen(false)}
+      >
+        <div className="dialog-head">
+          <h2>About Glimrede</h2>
+          <button
+            type="button"
+            className="dialog-close"
+            aria-label="Close"
+            onClick={() => setAboutOpen(false)}
+          >
+            ✕
+          </button>
+        </div>
+        <div className="notes-block" style={{ marginTop: 0, paddingTop: 0, borderTop: "none" }}>
+          <p>
+            <strong>Glimrede</strong> is an offline-first illustrated dictionary of{" "}
+            {stats.total.toLocaleString()} forgotten, regional, and recoverable English
+            words — including {stats.regional.toLocaleString()} regionally attested
+            specimens and {stats.witnesses.toLocaleString()} cross-dictionary historical
+            witnesses — published by <strong>Strange Instruments Press</strong>.
+          </p>
+          <p>
+            Every entry preserves its original source passage and verification tier
+            independently of modern editorial notes. No historical attestation is
+            fabricated; entries failing integrity checks remain quarantined.
+          </p>
+          <p>
+            Visual design and animated illuminated folios by Astra. Set in self-hosted{" "}
+            <a
+              href="./fonts/OFL.txt"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: "var(--rust)" }}
+            >
+              Cormorant Garamond (SIL Open Font License)
+            </a>
+            .
+          </p>
+        </div>
+        <div className="notes-actions-grid">
+          <button
+            type="button"
+            className="notes-pill-btn"
+            onClick={() => {
+              setAboutOpen(false);
+              setTab("almanac");
+            }}
+          >
+            Read full Almanac &amp; Provenance
+          </button>
+          <a
+            className="notes-pill-btn"
+            href="https://github.com/brack-6/glimrede"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Source on GitHub ↗
+          </a>
+        </div>
+      </FolioDialog>
 
-
-            {/* ── Font picker (collapsible) ── */}
-            <div style={{ borderTop:`1px solid ${C.border}` }}>
-              <button onClick={()=>setShowFonts(f=>!f)} className="cat-btn" style={{ width:"100%", background:"none", border:"none", padding:"9px 14px", display:"flex", alignItems:"center", gap:8, cursor:"pointer" }}>
-                <Pip />
-                <Label style={{ letterSpacing:"0.2em", color:C.amberBright }}>TYPE SPECIMEN</Label>
-                <span style={{ marginLeft:"auto", fontFamily:mono, fontSize:8, color:C.textDim }}>{showFonts?"▾":"▸"}</span>
-              </button>
-              {showFonts && (
-                <div style={{ padding:"0 14px 14px", display:"flex", flexDirection:"column", gap:12 }}>
-                  {[
-                    ["display", "WORD FACE", ["Fraunces","Playfair Display","Cormorant Garamond","EB Garamond","Libre Baskerville","Lora","Cinzel","UnifrakturMaguntia"]],
-                    ["body",    "BODY FACE",  ["Instrument Serif","Lora","Crimson Text","Source Serif 4","EB Garamond","Merriweather"]],
-                    ["mono",    "CHROME",     ["Share Tech Mono","JetBrains Mono","Fira Mono","Space Mono","Courier Prime","IBM Plex Mono","Inconsolata"]],
-                  ].map(([key, label, options]) => (
-                    <div key={key}>
-                      <Label style={{ display:"block", marginBottom:5, color:C.amberBright }}>{label}</Label>
-                      <select
-                        value={fonts[key]}
-                        onChange={e => setFonts(prev => ({...prev, [key]: e.target.value}))}
-                        style={{
-                          width:"100%", background:C.bgCard, border:`1px solid ${C.borderBright}`,
-                          color:C.amberGlow, fontFamily:mono, fontSize:9, padding:"4px 6px",
-                          letterSpacing:"0.06em", cursor:"pointer",
-                        }}>
-                        {options.map(f => <option key={f} value={f}>{f}</option>)}
-                      </select>
-                      <div style={{ marginTop:5, fontSize:13, color:C.amberDim, lineHeight:1.5, fontFamily:`'${fonts[key]}', serif` }}>
-                        The mirk of the sennight — a sweven of glim
-                      </div>
-                    </div>
-                  ))}
-                  <button onClick={()=>setFonts(FONT_DEFAULTS)} className="cat-btn" style={{ background:"none", border:`1px solid ${C.border}`, color:C.textDim, fontFamily:mono, fontSize:7, letterSpacing:"0.18em", padding:"4px 10px", marginTop:2 }}>RESET TO DEFAULTS</button>
-                </div>
-              )}
-            </div>
-
-          </div>{/* end right scroll */}
-        </div>{/* end right panel */}
-      </div>{/* end three-col grid */}
+      {toast && (
+        <div className="folio-toast" role="status" aria-live="polite">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }

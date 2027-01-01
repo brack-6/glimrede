@@ -1,0 +1,265 @@
+[
+  {
+    "word": "fimble",
+    "pronunciation": { "ipa": "/ˈfɪm.bəl/", "respelling": "FIM-bəl", "status": "attested" },
+    "partOfSpeech": "verb (also historical noun)",
+    "period": "Late Modern English (verb) · Early Modern English (noun)",
+    "region": "East Anglia & Essex",
+    "geographyNote": "Recorded in Norfolk and Suffolk by Robert Forby (1830) and in Essex by Richard Charnock (1880); the older agricultural noun sense (fimble-hemp) is attested in Thomas Tusser's Five Hundred Points of Good Husbandry (1573) across Essex and Sussex.",
+    "historicalMeanings": [
+      "v. 1. To touch lightly and frequently with the ends of the fingers — a gentle diminutive of fumble (Forby, 1830; Charnock, 1880).",
+      "v. 2. Of a scythe or blade: to pass lightly through grass without cutting it cleanly (Forby, 1830).",
+      "n. (Historical husbandry) Light summer hemp, soonest ripe and fittest for fine spinning, contrasted with the heavier seed-bearing carle-hemp (Tusser, 1573; Grose, 1811; Webster, 1913)."
+    ],
+    "sourcePassages": [
+      {
+        "source": "Robert Forby, The Vocabulary of East Anglia (1830, Vol. I, p. 114)",
+        "text": "FIMBLE, v. 1. To touch lightly and frequently with the ends of the fingers. A gentle diminutive of fumble. 2. To pass through without cutting. Ex. \"my scythe fimble[s] the grass.\""
+      },
+      {
+        "source": "Francis Grose, A Provincial Glossary (1811) & Charnock, Essex Dialect (1880)",
+        "text": "Fimble, to touch lightly. Tusser has fimble; the female hemp, soonest ripe and fittest for spinning, but is not worth half so much as the carle with its seed; Ess. and Suss. \"The fimble to spin, and the carle for his seed.\""
+      }
+    ],
+    "whyBringItBack": "Contemporary English jumps straight from 'fidget' (restless, mechanical) to 'fumble' (clumsy, grasping). Fimble names the quieter, more tender gesture in between — fingertips brushing the spines of books on a shelf, testing the weave of linen, or tracing the rim of a teacup while thinking.",
+    "contemporaryExamples": [
+      "She stood by the window fimbling the loose thread of her cuff while deciding whether to answer.",
+      "He walked slowly down the second-hand bookshop aisle, fimbling the cloth bindings as he read the titles."
+    ],
+    "relatedExpressions": [
+      { "word": "fumble", "relation": "Heavier cognate (clumsy grasping vs. light fingertip touch)" },
+      { "word": "fankle", "relation": "Scots contrast (getting thread or fingers into a hopeless tangle)" },
+      { "word": "faff", "relation": "Neighbouring restlessness (expending busy energy on preliminaries)" }
+    ]
+  },
+  {
+    "word": "apricity",
+    "pronunciation": { "ipa": "/əˈprɪs.ɪ.ti/", "respelling": "ah-PRIS-ih-tee", "status": "attested" },
+    "partOfSpeech": "noun",
+    "period": "Early Modern English (1623)",
+    "region": "General English",
+    "geographyNote": "First entered into English lexicography in London by Henry Cockeram (1623), from Latin apricitas ('warmth of the sun').",
+    "historicalMeanings": [
+      "The warmth of the sun in winter — sunlight felt on cold skin or stone while the air itself remains wintry."
+    ],
+    "sourcePassages": [
+      {
+        "source": "Henry Cockeram, The English Dictionarie (1623)",
+        "text": "Apricity, the warmnesse of the Sunne in winter."
+      }
+    ],
+    "whyBringItBack": "Every northern winter offers those unmistakable ten-minute intervals when low sun strikes a cold wall or cheek and feels disproportionate to the season. Apricity names that exact physical contrast in one crisp syllable-balanced word.",
+    "contemporaryExamples": [
+      "We carried our chairs out onto the frosty gravel for twenty minutes of pure January apricity.",
+      "The cat had found the single square of apricity moving across the cold kitchen flagstones."
+    ],
+    "relatedExpressions": [
+      { "word": "dreich", "relation": "Weather contrast (grey, unrelenting bleakness)" },
+      { "word": "haar", "relation": "Coastal contrast (cold sea-mist quenching sun)" },
+      { "word": "dimpsy", "relation": "Sibling light (soft Devon twilight as day fades)" }
+    ]
+  },
+  {
+    "word": "dreich",
+    "pronunciation": { "ipa": "/driːx/", "respelling": "DREEKH", "status": "attested" },
+    "partOfSpeech": "adjective",
+    "period": "Middle English / Older Scots — still living",
+    "region": "Scots",
+    "geographyNote": "Living Scots (distinct sister linguistic tradition to English), from Old Norse drjúgr ('lasting, enduring, tedious'). Widely used across Scotland and Northern England.",
+    "historicalMeanings": [
+      "Dreary, bleak, grey, persistently damp and cheerless — especially of weather that seems disinclined ever to lift; also tedious or long-drawn-out."
+    ],
+    "sourcePassages": [
+      {
+        "source": "Scots Tradition / Dictionaries of the Scots Language (DSL)",
+        "text": "Dreich: dreary, bleak, dull, cheerless, esp. of weather; tedious, protracted."
+      }
+    ],
+    "whyBringItBack": "'Grey' and 'miserable' miss the endurance built into dreich — the specific quality of a low-ceilinged afternoon that feels as though it has settled in for the week.",
+    "contemporaryExamples": [
+      "It was a dreich Tuesday in November, not raining hard enough for an umbrella but damp enough to chill your bones."
+    ],
+    "relatedExpressions": [
+      { "word": "smirr", "relation": "Attendant Scots weather (fine mist-like rain)" },
+      { "word": "haar", "relation": "Coastal Scots companion (cold sea fog)" },
+      { "word": "apricity", "relation": "Antonymic weather relief (winter sun warmth)" }
+    ]
+  },
+  {
+    "word": "nesh",
+    "pronunciation": { "ipa": "/nɛʃ/", "respelling": "NESH", "status": "attested" },
+    "partOfSpeech": "adjective",
+    "period": "Old English (hnesce) — still living",
+    "region": "Midlands & Northern England",
+    "geographyNote": "Direct survivor from Old English hnesce ('soft, tender, delicate'), still alive across the Midlands, Yorkshire, Lancashire, and Cheshire.",
+    "historicalMeanings": [
+      "Unusually sensitive to cold weather; easily chilled; soft or tender."
+    ],
+    "sourcePassages": [
+      {
+        "source": "Webster's Revised Unabridged Dictionary (1913) [Prov. Eng.]",
+        "text": "Nesh: Soft; tender; delicate; sensitive to cold. [Prov. Eng.]"
+      }
+    ],
+    "whyBringItBack": "Standard English has no compact adjective for someone who reaches for a jumper the moment a breeze enters the room. Nesh is affectionate, thousand-year-old English, and immediately understood once heard.",
+    "contemporaryExamples": [
+      "Don't sit by the draughty door if you're feeling nesh — take the chair nearest the stove."
+    ],
+    "relatedExpressions": [
+      { "word": "mardy", "relation": "Midlands companion (sullen or easily upset)" },
+      { "word": "apricity", "relation": "Welcome relief for a nesh temperament" }
+    ]
+  },
+  {
+    "word": "loke",
+    "pronunciation": { "ipa": "/loʊk/", "respelling": "LOHK", "status": "attested" },
+    "partOfSpeech": "noun",
+    "period": "Middle English — still living",
+    "region": "East Anglia & Essex",
+    "geographyNote": "Norfolk and Suffolk (from Old English loca, 'enclosure'); still visible on village street signs across East Anglia, documented by Robert Forby (1830).",
+    "historicalMeanings": [
+      "A short, narrow, private lane, cul-de-sac, or grassy driftway closed at one end."
+    ],
+    "sourcePassages": [
+      {
+        "source": "Robert Forby, The Vocabulary of East Anglia (1830)",
+        "text": "LOKE, s. a short narrow turn-again lane. A.S. loca, clausura."
+      }
+    ],
+    "whyBringItBack": "'Cul-de-sac' sounds like suburban tarmac; a loke evokes a hedged, quiet, turn-again lane leading to a cottage or meadow.",
+    "contemporaryExamples": [
+      "Follow the grassy loke past the flint church wall until it ends at the orchard gate."
+    ],
+    "relatedExpressions": [
+      { "word": "twitten", "relation": "Sussex regional parallel (walled footpath)" },
+      { "word": "ginnel", "relation": "Yorkshire regional parallel (narrow terraced alley)" },
+      { "word": "snicket", "relation": "Yorkshire parallel (cut-through between hedges)" }
+    ]
+  },
+  {
+    "word": "smirr",
+    "pronunciation": { "ipa": "/smɪr/", "respelling": "SMIR", "status": "attested" },
+    "partOfSpeech": "noun (and verb)",
+    "period": "Early Modern English / Scots — still living",
+    "region": "Scots",
+    "geographyNote": "Living Scots; cognate with Old English smierwan.",
+    "historicalMeanings": [
+      "A fine, drifting mist-like rain that hangs in the air and soaks quietly without falling in distinct drops."
+    ],
+    "sourcePassages": [
+      {
+        "source": "Scots Tradition / Jamieson's Dictionary of the Scottish Language",
+        "text": "Smirr: small rain; a fine drizzling shower hovering in the air."
+      }
+    ],
+    "whyBringItBack": "Between fog and drizzle sits that silent wet air that turns wool coats dark before you realise it is raining. Smirr sounds like the weather it names.",
+    "contemporaryExamples": [
+      "There wasn't a drop on the windowpane, yet twenty minutes out in the smirr left our shoulders soaked."
+    ],
+    "relatedExpressions": [
+      { "word": "mizzle", "relation": "West Country regional parallel (fine misty drizzle)" },
+      { "word": "drookit", "relation": "Scots consequence (drenched to the bone)" },
+      { "word": "haar", "relation": "Coastal Scots kin (cold sea-mist)" }
+    ]
+  },
+  {
+    "word": "fankle",
+    "pronunciation": { "ipa": "/ˈfæŋ.kəl/", "respelling": "FANG-kəl", "status": "attested" },
+    "partOfSpeech": "noun and verb",
+    "period": "Late Modern English / Scots — still living",
+    "region": "Scots",
+    "geographyNote": "Living Scots and Northern English; recorded in Jamieson (1808) and modern Scots usage.",
+    "historicalMeanings": [
+      "A hopeless tangle of string, yarn, fishing line, or affairs; to entangle or muddle oneself into confusion."
+    ],
+    "sourcePassages": [
+      {
+        "source": "Scots Tradition / Jamieson's Dictionary of the Scottish Language",
+        "text": "Fankle: to entangle; a tangled skein or confused state of things."
+      }
+    ],
+    "whyBringItBack": "Modern life is full of fankles — charging cables, bureaucratic schedules, half-edited drafts. Fankle is gentler and more vivid than 'mess'.",
+    "contemporaryExamples": [
+      "The kite string had worked itself into a proper fankle at the bottom of the canvas bag."
+    ],
+    "relatedExpressions": [
+      { "word": "fimble", "relation": "Lighter fingertip touch before things tangle" },
+      { "word": "faff", "relation": "Northern companion (dithering fuss)" }
+    ]
+  },
+  {
+    "word": "stravaig",
+    "pronunciation": { "ipa": "/strəˈveɪɡ/", "respelling": "strə-VAYG", "status": "attested" },
+    "partOfSpeech": "verb",
+    "period": "Late Modern English / Scots — still living",
+    "region": "Scots",
+    "geographyNote": "Scots and Northern Irish, from Latin extravagari ('to wander beyond bounds').",
+    "historicalMeanings": [
+      "To wander aimlessly and happily without fixed destination; to roam about at leisure."
+    ],
+    "sourcePassages": [
+      {
+        "source": "Scots Tradition / Jamieson's Dictionary of the Scottish Language",
+        "text": "Stravaig: to stroll, to wander about idly or at leisure."
+      }
+    ],
+    "whyBringItBack": "'Walk' is too purposeful and 'loiter' sounds faintly criminal. Stravaig gives an honourable name to aimless, curious roaming.",
+    "contemporaryExamples": [
+      "With two hours before the train, we left our bags at the station and stravaiged through the old harbour lanes."
+    ],
+    "relatedExpressions": [
+      { "word": "loke", "relation": "A quiet East Anglian lane to stravaig down" },
+      { "word": "dimpsy", "relation": "Evening twilight for a late stravaig" }
+    ]
+  },
+  {
+    "word": "sough",
+    "pronunciation": { "ipa": "/saʊ/ or /sʌf/", "respelling": "SOW or SUF", "status": "attested" },
+    "partOfSpeech": "noun and verb",
+    "period": "Old English (swōgan) — literary & Scots",
+    "region": "Scots & Northern England",
+    "geographyNote": "From Old English swōgan ('to sound, rustle, sigh'); preserved in Scots, Northern English, and British nature writing.",
+    "historicalMeanings": [
+      "A soft, low moaning, sighing, or rushing sound — especially the voice of wind moving through pines, reeds, or winter chimneys."
+    ],
+    "sourcePassages": [
+      {
+        "source": "Webster's Revised Unabridged Dictionary (1913)",
+        "text": "Sough: A hollow murmur or roaring; a rushing or whistling sound, as of the wind."
+      }
+    ],
+    "whyBringItBack": "While psithurism names bright summer leaves whispering, sough catches the deeper, hollow sigh of winter wind in bare branches or reedbeds.",
+    "contemporaryExamples": [
+      "All night we could hear the steady sough of the easterly moving across the salt-marsh reeds."
+    ],
+    "relatedExpressions": [
+      { "word": "psithurism", "relation": "Summer counterpart (whispering of wind in leaves)" },
+      { "word": "dreich", "relation": "Attendant winter weather" }
+    ]
+  },
+  {
+    "word": "scunner",
+    "pronunciation": { "ipa": "/ˈskʌn.ər/", "respelling": "SKUN-ər", "status": "attested" },
+    "partOfSpeech": "noun and verb",
+    "period": "Middle English / Scots — still living",
+    "region": "Scots",
+    "geographyNote": "Living Scots and Northern English; related to Old English scunian ('to shun').",
+    "historicalMeanings": [
+      "A sudden, visceral feeling of disgust, revulsion, or weary exasperation toward someone or something."
+    ],
+    "sourcePassages": [
+      {
+        "source": "Scots Tradition / Jamieson's Dictionary of the Scottish Language",
+        "text": "Scunner: to loathe, to feel disgust; a strong aversion or nauseous dislike."
+      }
+    ],
+    "whyBringItBack": "'Annoyed' is too mild and 'hatred' is too grand. Taking a scunner to something names that sudden, comic, unmistakable drop in appetite for a person, habit, or task.",
+    "contemporaryExamples": [
+      "After three hours of committee jargon, she took a permanent scunner to the whole proposal."
+    ],
+    "relatedExpressions": [
+      { "word": "mardy", "relation": "Neighbouring mood (petulant sulking)" },
+      { "word": "blatherskite", "relation": "Frequent cause of a scunner" }
+    ]
+  }
+]

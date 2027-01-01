@@ -1,75 +1,40 @@
-# Glimrede
-### A Thesaurus of Lost Language
+# Glimrede — An Archival Lexicon of Lost Language
 
-140 curated entries across ten categories — Old English, Middle English, Early Modern English, and Classical Borrowings. Cross-pollinator, kenning forge, forge log, saved hoards.
+> *An offline-first lexicographical instrument for recovering lost vocabulary, forgotten distinctions in human experience, historical etymologies, and primary-source attestations.*  
+> **A Strange Instruments Release (v2.0 · The Folio Edition)**
 
----
+## What Glimrede Is
 
-## Deploy to Vercel
+Glimrede v2 resurrects and substantially expands the original Glimrede thesaurus (recovered from GitHub, Brack-Hive, and Brack-Base; see [docs/PROVENANCE.md](docs/PROVENANCE.md)) into an enduring, offline-first archival instrument:
 
-### 1. Push to GitHub
+- **1,133 Historically Curated Specimens** — preserving all 534 original Glimrede v1 entries and expanding them with Public Domain Old English entries from **Bosworth–Toller (*An Anglo-Saxon Dictionary*, 1898)** (including *Exeter Book* and *Beowulf* vocabulary) and verified `[Obs.]` / `[Archaic]` entries with authentic literary quotations from **Webster's Revised Unabridged Dictionary (1913)**.
+- **Rigorous Epistemic Boundaries** — every specimen explicitly distinguishes **Attested** vocabulary, **Dialectal / Regional** usage, and **Curated (Secondary)** entries, marks reconstructed Old/Middle English pronunciations (`*`), and strictly separates primary historical quotations from modern editorial commentary (*Modern Gloss & Nuance*) and contemporary illustrative sentences.
+- **Offline-First Reverse Semantic Inquiry** — describe a feeling, weather, sensation, or situation (e.g., *"warmth of the sun in winter"*, *"wind rustling through leaves"*, *"lying awake before dawn with worry"*) using a zero-API, client-side BM25 + experiential concept-cluster engine.
+- **Semantic Neighbourhoods & Historical Strata** — wander between related headwords by shared semantic field and conceptual proximity, or browse chronologically across six historical strata (*Old English* through *Regional & Dialectal*).
+- **Personal Commonplace Book** — gather headwords under custom headings, write personal marginalia, and export as Markdown, JSON backup, or print-ready monograph.
+- **Individually Shareable Archival Specimens** — every headword has a permalink (`#word/<slug>`) and exports as a museum-grade **Vector SVG** or **High-DPI PNG** Specimen Plate.
 
-```bash
-git init
-git add .
-git commit -m "glimrede v1.0"
-gh repo create glimrede --public --push
-```
-
-### 2. Import to Vercel
-
-Go to [vercel.com/new](https://vercel.com/new), import the repository.
-
-Framework will be detected as Vite automatically.
-
-### 3. Set the environment variable
-
-In Vercel project settings → Environment Variables:
-
-```
-ANTHROPIC_API_KEY = sk-ant-...
-```
-
-### 4. Deploy
-
-Vercel builds and deploys automatically on push. The cross-pollinator and kenning forge will work immediately once the key is set.
-
----
-
-## Adding words
-
-Edit `public/words.json` directly. Each entry:
-
-```json
-{
-  "word": "mirk",
-  "pronunciation": "merk",
-  "era": "Old English",
-  "category": "The Dark",
-  "definition": "Thick, impenetrable darkness; a blackness that has weight and texture.",
-  "lost": "Modern English lost a word for darkness that felt physical — dark tells you about light, mirk tells you about what you're walking through.",
-  "usage": "The mirk of the close swallowed him before he reached the second door."
-}
-```
-
-**Canonical eras:** `Old English` · `Middle English` · `Early Modern English` · `Late Modern English` · `Classical Borrowing` · `Borrowed`
-
-**Categories:** `The Dark` · `The Knowing` · `The Luminous` · `The Reckoning` · `The Sounding` · `The Speaking` · `The Spent` · `The Wandering` · `The Bodied` · `The Bound`
-
----
-
-## Local development
+## Running Locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-The `/api/transmute` and `/api/forge` routes require the Vercel CLI for local testing:
+To rebuild the verified lexicon from the open-licensed historical datasets:
 
 ```bash
-npm i -g vercel
-vercel dev
+npm run build:lexicon
 ```
 
-This runs both the Vite frontend and the serverless functions together.
+To build the static, 100% offline-capable production bundle:
+
+```bash
+npm run build
+```
+
+## Companion Publishing & Cinema
+
+- **The Glimrede Almanac:** Seasonal print chapbooks, specimen card sets, and archival plates — see [docs/GLIMREDE_ALMANAC.md](docs/GLIMREDE_ALMANAC.md).
+- **Bloodshot Word-Film Studies:** Independent deterministic miniature films rendered in Bloodshot (beginning with `apricity`) — see [docs/BLOODSHOT_STUDY.md](docs/BLOODSHOT_STUDY.md).
+- **Data Provenance & Licenses:** [LICENSES-DATA.md](LICENSES-DATA.md).

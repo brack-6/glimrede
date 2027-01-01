@@ -1,0 +1,26 @@
+{
+  "schema": "glimrede.illuminated/1",
+  "notes": "Add future illustrated or animated folios here without modifying application code. Place media files in public/illuminated/ and add an entry keyed by lowercase headword.",
+  "specimens": {
+    "apricity": {
+      "word": "apricity",
+      "folioLabel": "Folio I · Winter",
+      "video": "./illuminated/Apricity.mp4",
+      "poster": "./illuminated/Apricity.webp",
+      "alt": "Winter sunrise over the cottage",
+      "artist": "Astra",
+      "hasAudio": true,
+      "caption": "Folio I · Winter — Illuminated animated study for apricity."
+    },
+    "psithurism": {
+      "word": "psithurism",
+      "folioLabel": "Folio II · Woodland",
+      "video": "./illuminated/Psithurism.mp4",
+      "poster": "./illuminated/Psithurism.webp",
+      "alt": "Woodland bough at sunset",
+      "artist": "Astra",
+      "hasAudio": true,
+      "caption": "Folio II · Woodland — Illuminated animated study for psithurism."
+    }
+  }
+}

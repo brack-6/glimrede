@@ -3,135 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Glimrede — A Thesaurus of Lost Language</title>
-    <meta name="description" content="A writer's instrument for archaic, Early Modern, and Old English vocabulary. Cross-pollinator, kenning forge, and a curated corpus of words that carried something modern language let fall." />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;1,9..144,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-    <style>
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      body { background: #090806; overflow-x: hidden; }
-      ::-webkit-scrollbar { width: 3px; }
-      ::-webkit-scrollbar-track { background: #090806; }
-      ::-webkit-scrollbar-thumb { background: #2a1f08; }
-      ::-webkit-scrollbar-thumb:hover { background: #3d2e0a; }
-
-      @keyframes phosphorPulse {
-        0%, 100% { opacity: 1; }
-        50% { opacity: 0.88; }
-      }
-      @keyframes blink {
-        0%, 49% { opacity: 1; }
-        50%, 100% { opacity: 0; }
-      }
-      @keyframes encounterFlash {
-        0% { background: rgba(180,120,10,0.18); }
-        100% { background: transparent; }
-      }
-      @keyframes wordReveal {
-        from { opacity: 0; transform: translateY(4px); }
-        to { opacity: 1; transform: translateY(0); }
-      }
-
-      .word-glow {
-        text-shadow:
-          0 0 8px rgba(255,175,30,0.95),
-          0 0 24px rgba(240,150,10,0.6),
-          0 0 60px rgba(200,110,0,0.25);
-      }
-      .label-glow {
-        text-shadow: 0 0 6px rgba(180,110,10,0.7);
-      }
-      .dim-glow {
-        text-shadow: 0 0 4px rgba(140,85,8,0.5);
-      }
-      .encounter-flash {
-        animation: encounterFlash 0.7s ease-out forwards;
-      }
-      .word-reveal {
-        animation: wordReveal 0.25s ease-out forwards;
-      }
-      .phosphor-pulse {
-        animation: phosphorPulse 4s ease-in-out infinite;
-      }
-      input::placeholder { color: #2a1e08; }
-      input:focus { outline: none; }
-      button { cursor: pointer; }
-      button:focus { outline: none; }
-
-      .hoverable {
-        transition: color 0.2s ease, text-shadow 0.2s ease;
-        cursor: default;
-      }
-      .hoverable:hover {
-        color: #e8a012 !important;
-        text-shadow:
-          0 0 6px rgba(255,170,30,0.7),
-          0 0 18px rgba(240,140,10,0.35);
-      }
-      .hoverable-dim {
-        transition: color 0.2s ease, text-shadow 0.2s ease;
-      }
-      .hoverable-dim:hover {
-        color: #c88010 !important;
-        text-shadow:
-          0 0 5px rgba(220,150,20,0.55),
-          0 0 14px rgba(200,120,10,0.25);
-      }
-      .list-item {
-        transition: background 0.12s, border-left-color 0.12s;
-      }
-      .list-item:hover {
-        background: rgba(180,120,10,0.07) !important;
-      }
-      .list-item:hover .list-word {
-        color: #ffd060 !important;
-        text-shadow: 0 0 6px rgba(255,175,30,0.6);
-      }
-      .word-hover:hover {
-        text-shadow:
-          0 0 12px rgba(255,195,40,1),
-          0 0 32px rgba(240,160,10,0.8),
-          0 0 80px rgba(200,110,0,0.4) !important;
-      }
-      .cat-btn:hover {
-        color: #e8a012 !important;
-        text-shadow: 0 0 8px rgba(255,170,30,0.65) !important;
-      }
-
-      /* Mobile responsive */
-      @media (max-width: 768px) {
-        .desktop-col { display: none !important; }
-        .mobile-nav {
-          display: flex !important;
-          gap: 0;
-          border-bottom: 1px solid #1e1608;
-          flex-shrink: 0;
-        }
-        .mobile-nav button {
-          flex: 1;
-          background: none;
-          border: none;
-          border-bottom: 2px solid transparent;
-          color: #5a3c08;
-          font-family: 'Share Tech Mono', monospace;
-          font-size: 8px;
-          letter-spacing: 0.2em;
-          padding: 8px 4px;
-          cursor: pointer;
-        }
-        .mobile-nav button.active {
-          color: #ffb422;
-          border-bottom-color: #ffb422;
-          text-shadow: 0 0 8px rgba(255,175,30,0.8);
-        }
-        .three-col {
-          grid-template-columns: 1fr !important;
-        }
-      }
-      @media (min-width: 769px) {
-        .mobile-nav { display: none !important; }
-      }
-    </style>
+    <title>Glimrede — An Illustrated Lexicon of Lost Language</title>
+    <meta
+      name="description"
+      content="An offline-first illustrated lexicon of 4,521 recovered historical and regional English words, with semantic discovery, primary-source attestations, and animated folios. Strange Instruments Press."
+    />
+    <meta property="og:title" content="Glimrede — An Illustrated Lexicon of Lost Language" />
+    <meta
+      property="og:description"
+      content="Recover forgotten distinctions in English — 4,521 historical and regional specimens, offline semantic discovery, Dialect Atlas, and illuminated folios."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./illuminated/Apricity.webp" />
   </head>
   <body>
     <div id="root"></div>
